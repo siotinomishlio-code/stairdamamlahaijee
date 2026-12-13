@@ -6,9 +6,9 @@ Endpoint:
     GET /s?cc=<card>|<mm>|<yy>|<cvc>&proxy=<proxy>
 
 Examples:
-    curl "http://127.0.0.1:5000/s?cc=4159750010453950|05|2028|110"
-    curl "http://127.0.0.1:5000/s?cc=4159750010453950|05|2028|110&proxy=ip:port:user:pass"
-    curl "http://127.0.0.1:5000/s?cc=4159750010453950|05|2028|110&proxy=ip:port"
+    curl "stairdamamlahaijee-production.up.railway.app/s?cc=4159750010453950|05|2028|110"
+    curl "stairdamamlahaijee-production.up.railway.app/s?cc=4159750010453950|05|2028|110&proxy=ip:port:user:pass"
+    curl "stairdamamlahaijee-production.up.railway.app/s?cc=4159750010453950|05|2028|110&proxy=ip:port"
 
 Run:
     python -m engine.unitedway_api
