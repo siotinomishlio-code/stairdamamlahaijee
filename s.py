@@ -644,7 +644,7 @@ def slash_s():
 def main():
     p = argparse.ArgumentParser(description="United Way Kitsap — Flask API")
     p.add_argument("--host",  default="0.0.0.0")
-    p.add_argument("--port",  type=int, default=int(os.environ.get("PORT", "8877")))
+    p.add_argument("--port",  type=int, default=int(os.environ.get("PORT", "8080")))
     p.add_argument("--debug", action="store_true")
     args = p.parse_args()
 
